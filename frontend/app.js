@@ -415,5 +415,5 @@ $("adminRefresh").onclick = loadUsers;
 
 // ── init ───────────────────────────────────────────────
 estTokens(); // 預設序列已帶入 → 載入即顯示殘基數估算
-setInterval(() => { if (!$("app").hidden) refreshJobs(); }, 20000);
+setInterval(() => { if (!$("app").hidden) refreshJobs(); }, 30 * 60 * 1000); // 每 30 分鐘自動刷新一次（避免檢視表格時被頻繁重繪打斷；要即時更新按「↻」）
 if (token()) enterApp();
