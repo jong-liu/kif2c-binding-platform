@@ -26,7 +26,7 @@ import threading
 import time
 from functools import wraps
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory, abort
 from flask_cors import CORS
 import jwt
 import requests as req
@@ -48,7 +48,8 @@ GH_OWNER   = os.environ.get("GH_OWNER", "jong-liu")
 GH_REPO    = os.environ.get("GH_REPO", "kif2c-binding-platform")
 GH_BRANCH  = "main"
 
-BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR     = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")  # 後端同源供應前端
 DATA_DIR   = os.path.join(BASE_DIR, "data")
 USERS_FILE = os.path.join(DATA_DIR, "users.json")
 JOBS_FILE  = os.path.join(DATA_DIR, "jobs.json")
@@ -450,6 +451,22 @@ def delete_job(user, job_id):
         except Exception as e:
             print(f"[delete_job] GitHub 清檔失敗 {job_id}: {e}")
     return jsonify({"message": f"job {job_id} deleted", "files_removed": files_removed})
+
+
+# ── Static frontend（同源供應，照 ppdock 做法）──────────
+# 註冊在所有 /api/* 路由之後。Werkzeug 對固定規則排序高於貪婪的 <path:...>
+# 轉換器，故不會蓋掉 API；下方 api/ 防護是雙保險。send_from_directory 內用
+# safe_join，".." 穿越會 404。讓 https://kif2c.biobug.ai/ 直接開前端網站。
+@app.route("/")
+def serve_index():
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.route("/<path:filename>")
+def serve_frontend(filename):
+    if filename.startswith("api/"):
+        abort(404)
+    return send_from_directory(FRONTEND_DIR, filename)
 
 
 if __name__ == "__main__":
