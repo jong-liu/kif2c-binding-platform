@@ -9,23 +9,14 @@ const LS = {
   del: (k) => localStorage.removeItem(k),
 };
 
-// 後端 API base：優先 localStorage，其次內建預設。
-// 固定網址 = cloudflared 具名隧道（kif2c.biobug.ai），後端/隧道重啟都不會變。
-// 部署細節見 docs/DEPLOY_NAMED_TUNNEL.md。
+// 後端 API base：固定網址 = cloudflared 具名隧道（kif2c.biobug.ai），且後端同源供應前端，
+// 重啟不變，不再提供手動覆寫欄位。部署細節見 docs/DEPLOY_NAMED_TUNNEL.md。
 const DEFAULT_API_BASE = "https://kif2c.biobug.ai";
 
-// 一次性保護：舊版使用者 localStorage 可能存著 quick tunnel 的臨時網址
-// （*.trycloudflare.com），它會蓋過上面的固定網址導致連到早已失效的隧道。
-// 偵測到就清掉，讓它退回固定的具名隧道網址。
-(function purgeStaleApiBase() {
-  const saved = LS.get("kif2c_api");
-  if (saved && /trycloudflare\.com/i.test(saved)) {
-    LS.del("kif2c_api");
-    console.warn("[kif2c] 已清除過期的 quick tunnel API 網址，改用固定網址：" + DEFAULT_API_BASE);
-  }
-})();
+// 清掉舊版可能殘留的自訂 API 網址（quick tunnel / ngrok），避免蓋過固定網址。
+LS.del("kif2c_api");
 
-function apiBase() { return (LS.get("kif2c_api") || DEFAULT_API_BASE).replace(/\/$/, ""); }
+function apiBase() { return DEFAULT_API_BASE.replace(/\/$/, ""); }
 function token() { return LS.get("kif2c_token"); }
 
 let currentPdb = null, currentJob = null;
@@ -44,9 +35,6 @@ async function api(path, opts = {}) {
 }
 
 // ── 登入 / 註冊 / 登出 ──────────────────────────────────
-$("apiBase").value = LS.get("kif2c_api");
-$("apiBase").onchange = () => LS.set("kif2c_api", $("apiBase").value.trim());
-
 $("toRegister").onclick = () => { $("loginView").hidden = true; $("registerView").hidden = false; };
 $("toLogin").onclick = () => { $("registerView").hidden = true; $("loginView").hidden = false; };
 
