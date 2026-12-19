@@ -9,10 +9,10 @@ const LS = {
   del: (k) => localStorage.removeItem(k),
 };
 
-// 後端 API base：優先 localStorage，其次內建預設（部署時填入隧道網址）
-// ⚠️ 這是 cloudflared quick tunnel 的「臨時」網址，後端/隧道重啟就會變。
-// 正式用請改成固定的 named tunnel 網址，或在登入框的「後端 API」欄位手動覆寫。
-const DEFAULT_API_BASE = "https://api.trycloudflare.com";
+// 後端 API base：優先 localStorage，其次內建預設。
+// 固定網址 = cloudflared 具名隧道（kif2c.biobug.ai），後端/隧道重啟都不會變。
+// 部署細節見 docs/DEPLOY_NAMED_TUNNEL.md。
+const DEFAULT_API_BASE = "https://kif2c.biobug.ai";
 function apiBase() { return (LS.get("kif2c_api") || DEFAULT_API_BASE).replace(/\/$/, ""); }
 function token() { return LS.get("kif2c_token"); }
 

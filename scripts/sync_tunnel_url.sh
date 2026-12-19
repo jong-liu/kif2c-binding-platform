@@ -1,7 +1,12 @@
 #!/bin/bash
+# ⚠️ 已停用（DEPRECATED）：自 2026-12-19 改用 cloudflared 具名隧道
+#    kif2c.biobug.ai（固定網址），前端 DEFAULT_API_BASE 寫死該網址，
+#    kif2c-tunnel.service 不再呼叫本腳本。保留僅供回退 quick tunnel 時參考。
+#    部署見 docs/DEPLOY_NAMED_TUNNEL.md。
+#
 # 取得 cloudflared 當前 quick-tunnel 網址，若與前端 DEFAULT_API_BASE 不同，
 # 就用 GitHub API 更新 frontend/app.js 並 push（觸發 pages.yml 重新部署）。
-# 由 kif2c-tunnel.service 的 ExecStartPost 在每次隧道啟動時呼叫。
+# （舊）由 kif2c-tunnel.service 的 ExecStartPost 在每次隧道啟動時呼叫。
 set -uo pipefail
 
 ENVFILE="$HOME/kif2c-binding-platform/backend/.env"

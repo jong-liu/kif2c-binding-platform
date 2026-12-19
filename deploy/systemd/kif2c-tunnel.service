@@ -1,14 +1,18 @@
 [Unit]
-Description=KIF2C cloudflared tunnel -> localhost:8000
+Description=KIF2C cloudflared named tunnel -> kif2c.biobug.ai (localhost:8000)
+Documentation=https://github.com/jong-liu/kif2c-binding-platform
 After=network-online.target kif2c-api.service
 Wants=network-online.target kif2c-api.service
 
 [Service]
-ExecStart=/usr/local/bin/cloudflared tunnel --url http://localhost:8000 --protocol http2 --no-autoupdate
-# 隧道啟動後，自動把新網址寫回前端並重新部署 Pages（- 前綴：失敗不影響隧道）
-ExecStartPost=-/bin/bash %h/kif2c-binding-platform/scripts/sync_tunnel_url.sh
+Type=simple
+# 使用 ~/.cloudflared/kif2c.yml（tunnel id、credentials-file、protocol: http2、
+# ingress kif2c.biobug.ai -> http://localhost:8000）。
+# 固定網址，不再需要隨機網址自動同步（舊 ExecStartPost sync_tunnel_url.sh 已停用）。
+ExecStart=/usr/local/bin/cloudflared --config /home/jong/.cloudflared/kif2c.yml tunnel run kif2c
 Restart=always
 RestartSec=5
+SyslogIdentifier=kif2c-tunnel
 
 [Install]
 WantedBy=default.target
